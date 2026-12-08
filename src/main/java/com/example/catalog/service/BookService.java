@@ -3,7 +3,8 @@ package com.example.catalog.service;
 import com.example.catalog.dto.BookRequestDTO;
 import com.example.catalog.dto.BookResponseDTO;
 import com.example.catalog.model.Book;
-import com.example.catalog.repository.InMemoryBookRepository;
+import com.example.catalog.repository.BookRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,14 +12,14 @@ import java.util.List;
 @Service
 public class BookService {
 
-    private final InMemoryBookRepository repository;
+    private final BookRepository repository;
 
-    public BookService(InMemoryBookRepository repository) {
+    public BookService(BookRepository repository) {
         this.repository = repository;
     }
 
     public List<BookResponseDTO> list() {
-        return repository.findAll().stream()
+        return repository.findAll(Sort.by("id")).stream()
                 .map(BookResponseDTO::from)
                 .toList();
     }
@@ -50,8 +51,9 @@ public class BookService {
     }
 
     public void delete(Long id) {
-        if (!repository.deleteById(id)) {
+        if (!repository.existsById(id)) {
             throw new BookNotFoundException("Book not found");
         }
+        repository.deleteById(id);
     }
 }

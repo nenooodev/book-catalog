@@ -2,24 +2,21 @@ package com.example.catalog.service;
 
 import com.example.catalog.dto.BookRequestDTO;
 import com.example.catalog.dto.BookResponseDTO;
-import com.example.catalog.repository.InMemoryBookRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@SpringBootTest
+@Transactional
 class BookServiceTest {
 
-    private InMemoryBookRepository repository;
+    @Autowired
     private BookService service;
-
-    @BeforeEach
-    void setUp() {
-        repository = new InMemoryBookRepository();
-        service = new BookService(repository);
-    }
 
     @Test
     void createAndGetBook() {

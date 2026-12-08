@@ -23,11 +23,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Flujo HTTP real del CRUD en memoria.
+ * Flujo HTTP real del CRUD con H2.
  *
  * <p>Cada test crea sus propios recursos y sigue el id devuelto. El contexto se
- * reinicia después de cada método porque la colección es estado compartido del
- * bean repositorio y varios tests comprueban el contenido del catálogo.</p>
+ * reinicia después de cada método porque la base de datos es estado compartido
+ * y varios tests comprueban el contenido del catálogo.</p>
  */
 @SpringBootTest
 @AutoConfigureMockMvc
