@@ -41,9 +41,10 @@ curl http://localhost:8080/books
 # GET /books
 ```
 
-No se incorpora JPA, H2 ni seguridad: esta práctica usa **almacenamiento en
-memoria** y se reinicia al parar la aplicación. Persistencia, autenticación,
-migraciones y OpenAPI se trabajan en sus tramos correspondientes del módulo.
+Se incorpora **Spring Data JPA con H2 en memoria** para el catálogo: los datos se
+guardan en una base de datos real, pero se reinician al parar la aplicación.
+Seguridad, migraciones y OpenAPI se trabajan en sus tramos correspondientes del
+módulo.
 
 ## 3. Activar los tests de cada entrega
 
@@ -81,7 +82,7 @@ El contrato completo, tipos y criterios de cada checkpoint están en
 | Entrega | Objetivo | Resultado observable |
 |---|---|---|
 | 1 | Leer, ejecutar y explicar el eco proporcionado | Cinco rutas devuelven texto |
-| 2 | Modelo, DTOs y CRUD en memoria | Entrada/salida JSON; éxito `200` |
+| 2 | Modelo, DTOs y CRUD con H2 | Entrada/salida JSON; éxito `200` |
 | 3 | Semántica HTTP con `ResponseEntity` | Crear `201 + Location`, borrar `204` |
 | 4 | Servicio y delegación | Controlador delgado; tests con `@MockitoBean` |
 | 5 | Excepciones propias y mapeo local | Recurso inexistente `404`, rechazo `400` |
@@ -145,25 +146,28 @@ Content-Type: application/json
 
 ### Decisiones
 
-- **Almacenamiento en memoria:** `InMemoryBookRepository` conserva los libros y
-  genera ids crecientes. No se usa JPA, H2 ni seguridad.
-- **Modelo y DTOs separados:** `Book` es el modelo interno; el controlador solo
+- **Persistencia H2 con JPA:** `Book` es una entidad JPA y `BookRepository` extiende
+  `JpaRepository`; Hibernate crea la tabla `books` y H2 genera los ids con
+  `IDENTITY`. La base de datos es en memoria (`jdbc:h2:mem:bookcatalog`), así que
+  los datos se reinician al parar la aplicación.
+- **Modelo y DTOs separados:** `Book` es la entidad interna; el controlador solo
   devuelve `BookResponseDTO`. La entrada se valida contra `BookRequestDTO`.
-- **Controlador delgado:** traduce HTTP y delega en el repositorio. En la entrega
-  4 la lógica de negocio se moverá a `BookService`.
+- **Controlador delgado:** traduce HTTP y delega en el servicio. `BookService`
+  aplica las reglas de negocio y usa `BookRepository` para hablar con H2.
 - **Formato JSON:** se retira `produces = text/plain`; el contenido se negocia como
   `application/json`.
 - **Códigos HTTP:** `201` para el alta con `Location`, `204` sin cuerpo para el
   borrado y `200` para consultas y actualización.
 - **Tests independientes:** cada test crea su propio recurso y sigue el id o la
   `Location` devueltos. `BookCrudFlowTest` reinicia el contexto después de cada
-  método porque comprueba el contenido de una colección compartida.
+  método porque comprueba el contenido de una base de datos compartida.
 
 ### Pruebas propias
 
 - `BookCrudFlowTest`: listado vacío, alta con id generado, ids distintos, consulta,
   actualización, borrado selectivo, `Location` exacta y reutilizable, `204` con
   cuerpo vacío y `404` en ids inexistentes.
+- `BookPersistenceTest`: comprueba que el alta llega a la tabla `books` de H2.
 - `CatalogApplicationTests`: el contexto sigue arrancando.
 
 ```bash
